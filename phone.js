@@ -5,7 +5,8 @@
    電腦版（http）不會進入這個模式；在電腦網址後加 ?phone 可以試用（試用資料存在電腦的瀏覽器）。
    這個檔案在 app.js 之前載入，只宣告東西；用到的 h、toast、openSheet 等在 app.js。 */
 const PHONE = location.protocol === 'https:' || new URLSearchParams(location.search).has('phone');
-const APP_VERSION = '2026.12.27.2';
+const APP_VERSION = '2026.12.27.3';
+const APP_NAME = '記帳小本本';  // 手機 App 的名稱（主畫面名稱在 index.html 和 manifest.webmanifest）
 const SYNC_MARK = '家庭記帳同步資料';
 const FIELDS = ['date', 'kind', 'category', 'item', 'amount', 'qty', 'merchant', 'note', 'invoice_no'];
 const UID_OK = /^[0-9A-Za-z-]{8,64}$/;
@@ -308,16 +309,16 @@ function phoneMoreView() {
     h('div', { class: 'panel' }, h('h2', {}, '備份與匯出'),
       h('p', { class: 'muted' }, '備份檔可以存到「檔案」App，換手機或資料不見時用來還原。還原只會補上和更新，不會刪掉手機上較新的記錄。'),
       h('div', { class: 'stack' },
-        h('button', { class: 'ghost', onclick: () => saveFile(`家庭記帳備份_${TODAY}.json`, syncText(), 'application/json') }, '儲存備份檔'),
+        h('button', { class: 'ghost', onclick: () => saveFile(`${APP_NAME}備份_${TODAY}.json`, syncText(), 'application/json') }, '儲存備份檔'),
         h('button', { class: 'ghost', onclick: () => restore.click() }, '從備份檔還原'),
-        h('button', { class: 'ghost', onclick: () => saveFile(`家庭記帳_${TODAY}.csv`, csvText(db.transactions), 'text/csv') }, '匯出 CSV（Excel 可開）'),
+        h('button', { class: 'ghost', onclick: () => saveFile(`${APP_NAME}_${TODAY}.csv`, csvText(db.transactions), 'text/csv') }, '匯出 CSV（Excel 可開）'),
         restore)),
     h('div', { class: 'panel' }, h('h2', {}, '請注意'),
       h('ul', { class: 'muted' },
         h('li', {}, '記錄只存在這支手機。刪除主畫面上的 App 圖示，資料會跟著被刪除。'),
         h('li', {}, '請定期同步，電腦上的資料就是你的備份。'),
         h('li', {}, '掃發票要用電腦版。'))),
-    h('p', { class: 'small muted', style: 'text-align:center' }, `家庭記帳手機版 ${APP_VERSION}`),
+    h('p', { class: 'small muted', style: 'text-align:center' }, `${APP_NAME} ${APP_VERSION}`),
   ];
 }
 
@@ -331,6 +332,7 @@ function phoneBadge() {
 }
 
 function phoneSetup() {
+  document.title = APP_NAME;  // 電腦版的標題維持「家庭記帳」（電腦程式用它辨認視窗）
   $('#scan').replaceChildren(h('span', { 'aria-hidden': true }, '🔄'), '同步');
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   navigator.storage?.persist?.().catch(() => {});  // 請 iPhone 不要自動清掉資料
